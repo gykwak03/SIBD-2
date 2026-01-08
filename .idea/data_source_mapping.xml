@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourcePerFileMappings">
+    <file url="file://$PROJECT_DIR$/populate.sql" value="d72b58dc-c9b4-4c01-97c3-5500f208ff83" />
+    <file url="file://$PROJECT_DIR$/view.sql" value="d72b58dc-c9b4-4c01-97c3-5500f208ff83" />
+    <file url="file://$USER_HOME$/Downloads/delete.sql" value="d72b58dc-c9b4-4c01-97c3-5500f208ff83" />
+    <file url="file://$USER_HOME$/Downloads/schema-part2.sql" value="d72b58dc-c9b4-4c01-97c3-5500f208ff83" />
+  </component>
+</project>
