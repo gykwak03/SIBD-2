@@ -1,14 +1,14 @@
 
 BEGIN;
+SET search_path TO public;
 
--- 1) COUNTRY (IC-5 unique iso_code already enforced)
+-- 1) COUNTRY
 INSERT INTO country(iso_code, flag, name) VALUES
 ('PRT', 'flag_pt', 'Portugal'),
 ('ESP', 'flag_es', 'Spain'),
 ('FRA', 'flag_fr', 'France');
 
--- 2) LOCATIONS (Portugal must have multiple locations for query #3)
--- latitude NUMERIC(8,6), longitude NUMERIC(9,6), PK(lat,long)
+-- 2) LOCATIONS
 INSERT INTO location(latitude, longitude, name, country_name) VALUES
 (38.722300, -9.139300, 'Lisbon Marina', 'Portugal'),
 (41.149610, -8.610990, 'Porto Dock', 'Portugal'),
@@ -24,7 +24,6 @@ INSERT INTO boat_class(name, max_length) VALUES
 ('C', 30.00);
 
 -- 4) SAILORS
--- email is PK
 INSERT INTO sailor(firstname, surname, email) VALUES
 ('Ana',   'Silva',   'ana@ex.com'),
 ('Bruno', 'Costa',   'bruno@ex.com'),
@@ -32,21 +31,18 @@ INSERT INTO sailor(firstname, surname, email) VALUES
 ('Diogo', 'Pereira', 'diogo@ex.com'),
 ('Eva',   'Moreira', 'eva@ex.com');
 
--- 5) JUNIOR / SENIOR (for IC "Every Sailor is either Senior or Junior")
--- Seniors: Ana, Bruno, Eva
+-- 5) JUNIOR / SENIOR
 INSERT INTO senior(email) VALUES
 ('ana@ex.com'),
 ('bruno@ex.com'),
 ('eva@ex.com');
 
--- Juniors: Carla, Diogo
+
 INSERT INTO junior(email) VALUES
 ('carla@ex.com'),
 ('diogo@ex.com');
 
 -- 6) SAILING CERTIFICATES + VALID_FOR
--- Need at least 2 certificates for some sailors for query #2
--- sailing_certificate PK(sailor, issue_date)
 INSERT INTO sailing_certificate(issue_date, expiry_date, sailor, boat_class) VALUES
 ('2024-01-01 00:00:00', '2028-01-01 00:00:00', 'ana@ex.com',   'B'),
 ('2024-02-01 00:00:00', '2028-02-01 00:00:00', 'ana@ex.com',   'C'), -- Ana has 2 certs
@@ -58,8 +54,6 @@ INSERT INTO sailing_certificate(issue_date, expiry_date, sailor, boat_class) VAL
 ('2024-06-01 00:00:00', '2028-06-01 00:00:00', 'diogo@ex.com', 'A'),
 ('2024-07-01 00:00:00', '2028-07-01 00:00:00', 'eva@ex.com',   'C');
 
--- valid_for PK(country_name, sailor, issue_date) references sailing_certificate(sailor, issue_date)
--- Make certificates valid for multiple countries to enable trips across countries
 INSERT INTO valid_for(country_name, max_length, sailor, issue_date) VALUES
 ('Portugal', 20.00, 'ana@ex.com',   '2024-01-01 00:00:00'),
 ('Spain',    20.00, 'ana@ex.com',   '2024-01-01 00:00:00'),
@@ -79,8 +73,6 @@ INSERT INTO valid_for(country_name, max_length, sailor, issue_date) VALUES
 ('France',   30.00, 'eva@ex.com',   '2024-07-01 00:00:00');
 
 -- 7) BOATS
--- boat PK(country, cni) where country references country(name)
--- Ensure one country has more boats than others for query #1: Portugal has 3 boats
 INSERT INTO boat(country, year, cni, name, length, boat_class) VALUES
 ('Portugal', 2019, 'PT-AAA-001', 'Lusitano',  9.50, 'A'),
 ('Portugal', 2020, 'PT-AAA-002', 'Tagus',    15.00, 'B'),
@@ -96,17 +88,12 @@ INSERT INTO date_interval(start_date, end_date) VALUES
 ('2026-03-01', '2026-03-20');
 
 -- 9) RESERVATIONS
--- reservation PK(start_date, end_date, country, cni)
--- responsible references senior(email) but schema uses VARCHAR(50) not VARCHAR(100) (still OK for our emails)
--- Important for IC-6: responsible must be one of authorised sailors (we'll satisfy by adding responsible to authorised)
 INSERT INTO reservation(start_date, end_date, country, cni, responsible) VALUES
 ('2026-01-01', '2026-01-10', 'Portugal', 'PT-AAA-001', 'ana@ex.com'),
 ('2026-02-01', '2026-02-15', 'Portugal', 'PT-AAA-002', 'bruno@ex.com'),
 ('2026-03-01', '2026-03-20', 'Spain',    'ES-BBB-001', 'eva@ex.com');
 
 -- 10) AUTHORISED sailors for reservations
--- authorised PK(start_date, end_date, boat_country, cni, sailor)
--- Must have at least one authorised per reservation; also make sure responsible is authorised (IC-6 requirement)
 INSERT INTO authorised(start_date, end_date, boat_country, cni, sailor) VALUES
 -- Reservation 1 (Portugal PT-AAA-001)
 ('2026-01-01', '2026-01-10', 'Portugal', 'PT-AAA-001', 'ana@ex.com'),    -- responsible + authorised
@@ -123,13 +110,6 @@ INSERT INTO authorised(start_date, end_date, boat_country, cni, sailor) VALUES
 ('2026-03-01', '2026-03-20', 'Spain',    'ES-BBB-001', 'bruno@ex.com');  -- authorised
 
 -- 11) TRIPS
--- trip PK(takeoff, reservation_start_date, reservation_end_date, boat_country, cni)
--- CHECK: takeoff >= reservation_start_date
--- Use multiple trips per reservation, make sure they don't overlap within each reservation (to support IC-2 later)
--- Also ensure query #4/#5: "most skipped trips" and "longest sum duration per reservation"
--- We'll make skipper counts: Ana skippers 3 trips, Bruno skippers 2 trips, Eva 1 trip.
--- We'll make reservation 2 have longer total duration for Ana (as skipper) or Bruno; adjust for query #5 later.
-
 -- Reservation 1 trips (Portugal PT-AAA-001) (Ana skipper twice, Bruno once)
 INSERT INTO trip(
   takeoff, arrival, insurance,

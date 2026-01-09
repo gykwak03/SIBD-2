@@ -61,7 +61,7 @@ WITH per_reservation AS (
     t.boat_country,
     t.cni,
     t.skipper,
-    SUM(EXTRACT(DAY FROM (t.arrival - t.takeoff))) AS total_duration_days
+    SUM(t.arrival - t.takeoff) AS total_duration_days
   FROM trip t
   GROUP BY
     t.reservation_start_date,
@@ -70,15 +70,11 @@ WITH per_reservation AS (
     t.cni,
     t.skipper
 )
-SELECT
-  s.email,
-  s.firstname,
-  s.surname,
-  pr.total_duration_days
+SELECT s.email, s.firstname, s.surname, pr.total_duration_days
 FROM per_reservation pr
-JOIN sailor s
-  ON s.email = pr.skipper
+JOIN sailor s ON s.email = pr.skipper
 WHERE pr.total_duration_days >= ALL (
   SELECT pr2.total_duration_days
   FROM per_reservation pr2
 );
+
