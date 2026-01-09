@@ -1,0 +1,15 @@
+Q1. 
+Portugal
+
+Q2. 
+ana@ex.com,Ana,Silva
+bruno@ex.com,Bruno,Costa
+
+Q3. 
+ana@ex.com,Ana,Silva
+
+Q4. 
+ana@ex.com,Ana,Silva
+
+Q5. 
+eva@ex.com,Eva,Moreira,9
